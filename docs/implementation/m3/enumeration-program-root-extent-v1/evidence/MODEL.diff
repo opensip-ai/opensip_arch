@@ -1,0 +1,37 @@
+--- a/enumeration_model.v1.py
++++ b/enumeration_model.v1.py
+@@ -328,9 +328,20 @@
+             return []
+         out = []
+         for p in roots:
+-            if p not in snapshot_paths or p not in scoped:
++            if p not in snapshot_paths:
+                 _add(faults, "ENUMERATION_BINDING_EXTENT_PATHS")
+                 continue
++            if p not in scoped:
++                # PROGRAM-ROOT-EXTENT-1: a miss of the cell's scoped set. An available TS/JS binding's root is
++                # admitted iff it is a snapshot member (tested above), has a membership row that is not
++                # excluded, and lies under no excluded prefix (the excluded half of _in_scope). Else the fault.
++                row = by_path.get(p)
++                excluded = scope.get("excludedPathPrefixes") or []
++                if row is None or _excluded_row(row) or "." in excluded or any(
++                    _under(p, _internal_root(ex) if ex != "." else "") for ex in excluded
++                ):
++                    _add(faults, "ENUMERATION_BINDING_EXTENT_PATHS")
++                    continue
+             if p.endswith(CODE_SUFFIX):
+                 out.append(p)
+         return canon_str_list(out)
+@@ -851,8 +862,11 @@
+                 sym_ext = []
+             derived_ext = {"file": file_ext, "symbol": sym_ext, "package": pkg_ext}
+             for e in b["extents"]:
++                # PROGRAM-ROOT-EXTENT-1: only an available TS/JS binding's symbol extent is exempt from the
++                # cell file set; every other extent keeps `p not in fp_set`.
++                exempt = e["kind"] == "symbol" and available and cell["languageMode"] in TS_MODES
+                 for p in e["paths"]:
+-                    if p not in snapshot_paths or p not in fp_set:
++                    if p not in snapshot_paths or (not exempt and p not in fp_set):
+                         _add(faults, "ENUMERATION_BINDING_EXTENT_PATHS")
+                 if not C.equal_typed(e["paths"], derived_ext.get(e["kind"], [])):
+                     _add(faults, "ENUMERATION_BINDING_EXTENT_PATHS")
