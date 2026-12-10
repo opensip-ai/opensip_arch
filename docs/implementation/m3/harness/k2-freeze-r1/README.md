@@ -1,6 +1,6 @@
 # K2 lane-freeze text, r1 (K2-F0)
 
-**This is a design record, not law.** Like the harness design `DESIGN.md` (HD:33), it changes no accepted contract, schema, gate or register row, and it changes no other file. It is a draft, revised once after one independent review; it carries no acceptance note yet.
+**This is a design record, not law.** Like the harness design `DESIGN.md` (HD:33), it changes no accepted contract, schema, gate or register row, and it changes no other file. Acceptance note: accepted by the lead on 2026-12-10 after two review rounds; a design record, not law.
 It fills a gap HD leaves: HD:1194 asks for a ledger `freeze` record per K2 lane, but HD section 3.2 (HD:330-345) defines `freeze` only for a whole round, and `tools/quality/records.py` has only the seven round pins. Short names: `HD` = `harness/DESIGN.md`; `AQP` = `analysis-quality/PLAN.md`; `AQ` = `docs/v2/contracts/product-v1/admission-and-qualification.md`; `RP` = product `tools/quality/records.py`. A mark **PROPOSED** means this record offers a rule the reviewer and the lead decide; **OPEN FOR THE LEAD** means no accepted text settles it.
 
 ## 1. The lane-freeze record
