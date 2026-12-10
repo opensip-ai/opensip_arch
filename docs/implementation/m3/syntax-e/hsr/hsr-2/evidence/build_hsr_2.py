@@ -143,10 +143,14 @@ SUPERSESSIONS = sum(1 for _, _, r in records.values() for e in r.get('passageSup
                     if e['parent']['path'] not in inventory_paths)  # contract passage supersessions only (VD2)
 assert records[HSR1][0] == 101 and records[CAP2][0] == 102, (records[HSR1][0], records[CAP2][0])
 
-# The selected identity schema bundle: the last complete identity-schemas.v3.json copy in the chain.
+# The IDS parent named by law HSR r3 section 3 (3). The filter selects the candidates whose path ends in
+# /design/foundation/identity-schemas.v3.json and takes the last of them; a complete copy under another path
+# (the capacity successor's own copy, under capacity-r2/schemas/) is not selected, because the passage is keyed
+# on the parent path that the law names.
 copies = [row['path'] for _, _, rec in records.values() for row in rec['candidates']
           if row['path'].endswith('/design/foundation/identity-schemas.v3.json')]
-assert copies[-1] == IDS, copies
+assert copies[-1] == IDS, ('the last candidate whose path ends in /design/foundation/identity-schemas.v3.json'
+                           ' is not the parent named by law HSR r3 section 3 (3)', copies)
 
 ie_pin, ids_pin = accepted[IE], accepted[IDS]
 ids_doc = json.loads(read_pinned(ids_pin))
@@ -174,18 +178,18 @@ ROWS = [  # (row, registry document, $id, accepted copy, current product source,
      "the successor that next changes this document's bytes (planned: SYN-1F's enumeration-plan copy,"
      " `docs/implementation/m3/syntax-e/syn-1f/materialization-map.json` lines 7-16, applied by E2s)"),
 ]
-WITHDRAWN_ROWS = [  # (row, registry document, accepted copy, why no identity reader)
+WITHDRAWN_ROWS = [  # (row, registry document (the key), accepted copy, why no identity reader, Document cell's tail)
     ('W1', 'native/native-evidence.schemas.v2.json',
      'docs/implementation/m1/source-selection-v2/schemas/sources/native.v2.schema.json',
-     'retired by 2fbb75c1, not SYN-1; 13 legacy corpora carry it and no code replays them'),
+     'retired by 2fbb75c1, not SYN-1; 13 legacy corpora carry it and no code replays them', ''),
     ('W2', 'native/native-evidence.schemas.v2.json',
      'docs/implementation/m3/native-publication/native-common-materialization-r1/sources/native-v2.schema.json',
-     'interim; 13 `.current` corpora carry it; main refuses them'),
+     'interim; 13 `.current` corpora carry it; main refuses them', ''),
     ('W3', 'foundation/relation-payload-schemas.v2.json',
      'docs/implementation/m2/admission-runtime-selection-v1/schemas/sources/relation-payload-v2.schema.json',
      "identity's relation document moved to `{relation_now}...` at a62fbd7c, retiring this digest there; no"
      " replayed record needs identity to read it; E2s does not touch the document. NOT retired from the"
-     " product (see W3 against the live provider-protocol use, below)"),
+     " product (see W3 against the live provider-protocol use, below)", ', IDENTITY registry only'),
 ]
 RELATION_NOW = OWNER + 'relation-payload-v2.schema.json'
 
@@ -201,10 +205,12 @@ for name, document, schema_id, copy_path, product_source, retired in ROWS:
                   'copy': copy_path, 'retired': retired})
 relation_now = sha(read_pinned(accepted[RELATION_NOW]))[:8]
 assert prod('schemas/sources/relation-payload-v2.schema.json') == arch(RELATION_NOW)
-for name, document, copy_path, why in WITHDRAWN_ROWS:
+for name, document, copy_path, why, cell_tail in WITHDRAWN_ROWS:
     assert document in registry_documents, document
     raw = read_pinned(accepted[copy_path])
-    withdrawn.append({'row': name, 'document': document, 'sha256': sha(raw), 'bytes': len(raw), 'copy': copy_path,
+    # `document` is the registry key; `cell` is what the table shows in its Document column.
+    withdrawn.append({'row': name, 'document': document, 'cell': '`%s`%s' % (document, cell_tail),
+                      'sha256': sha(raw), 'bytes': len(raw), 'copy': copy_path,
                       'why': why.replace('{relation_now}', relation_now)})
 digests = [t['sha256'] for t in table] + [w['sha256'] for w in withdrawn]
 assert len(set(digests)) == len(digests)
@@ -225,7 +231,7 @@ def table_lines():
 def withdrawn_lines():
     out = ['| Row | Document | sha256 | Bytes | Why no identity reader |', '|---|---|---|---|---|']
     for w in withdrawn:
-        out.append('| %s | `%s` | `%s` | %d | %s |' % (w['row'], w['document'], w['sha256'], w['bytes'], w['why']))
+        out.append('| %s | %s | `%s` | %d | %s |' % (w['row'], w['cell'], w['sha256'], w['bytes'], w['why']))
     return out
 
 
@@ -236,8 +242,9 @@ WITHDRAWN_TEXT = (
     ' :1172-1173, as main does today). Its schema blob refuses by two paths: through `registered_schema_blob` as'
     ' `UnregisteredSchemaDocument` (`crates/identity/src/closure.rs`:1446-1475), and through `record_schema` as'
     ' `SourceBytes` (`crates/identity/src/schema_registry.rs`:773-789). Product citations in this subsection are'
-    ' read at the product commit that the README of contract successor HSR-2 names, unless another commit is'
-    ' named; "main" and "today" mean that commit.')
+    ' read at the product commit f90b2690, unless another commit is named; "main" and "today" mean that commit.')
+
+DORMANT_TEXT = 'Both rows are DORMANT today: each digest is still its document\'s current digest.'
 
 FENCE_TEXT = (
     '**Release fence.** A digest may be withdrawn only if no build ever wrote a Run carrying it outside a test\'s'
@@ -303,7 +310,7 @@ assert len(at) == 1
 i = at[0]
 assert lines808[i + 1].startswith('|---') and lines808[i + 2].startswith('| H1 |') \
     and lines808[i + 3].startswith('| H2 |') and lines808[i + 4] == '', lines808[i:i + 5]
-new_block = (table_lines() + ['', WITHDRAWN_TEXT, ''] + withdrawn_lines() + ['', FENCE_TEXT, '', W3_TEXT])
+new_block = (table_lines() + ['', DORMANT_TEXT, '', WITHDRAWN_TEXT, ''] + withdrawn_lines() + ['', FENCE_TEXT, '', W3_TEXT])
 after808 = '\n'.join(lines808[:i] + new_block + lines808[i + 4:])
 after808 = edit(after808, [(HEAD_OLD, HEAD_NEW), (EXT_OLD, EXTENSION_RULE)])
 

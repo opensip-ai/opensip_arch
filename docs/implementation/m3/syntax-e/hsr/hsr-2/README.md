@@ -11,7 +11,7 @@
 | Name | Document | Bytes, sha256 |
 |---|---|---|
 | **IE** | `docs/v2/contracts/product-v1/identity-and-evidence.md` | 135,448, `c82404f3...` |
-| **IDS** | `docs/implementation/m3/syntax-e/syn-1f/design/foundation/identity-schemas.v3.json`, the selected identity schema bundle | 200,510, `73645b76...` |
+| **IDS** | `docs/implementation/m3/syntax-e/syn-1f/design/foundation/identity-schemas.v3.json`, the parent named by law HSR r3 section 3 (3) | 200,510, `73645b76...` |
 | **HSR-1** | `docs/implementation/m3/syntax-e/hsr/hsr-1/successor.json`, bound | 18,546, `224b0037...` |
 | **CAP2** | `docs/implementation/fallow-expansion/capacity-r2/successor.json`, bound (contract successor FX-CAP-1) | 30,391, `9f7de1a2...` |
 | **VD2** | `docs/implementation/m3/verify-design-vd2/PROPOSAL-r1.md`, the law of contract passage supersession | |
@@ -63,8 +63,9 @@ Withdrawn (no identity reader), each with its reason and the release fence in th
 
 `build_hsr_2.py` reads the lock at the product commit and finds each passage's chain.
 - **IE:808 is HSR-1's override.** It is the only bound entry for that line, so it is the root of the chain, and VD2 check 2 admits an override as the named entry. Entry 1's `supersedes` names HSR-1's record by exact pin, with the same parent and selector, and its `before` is that override's `after`.
-- **IE:214 and the IDS major law string end in CAP2.** Each passage's chain is an earlier override, HSR-1's supersession and CAP2's supersession (IE:214: I1-L's override, HSR-1, CAP2). CAP2 is the last bound record that names either passage, so each is a tail, and entries 2 and 3 name CAP2's record by exact pin. CAP2's two entries are in its `passageSupersessions`. Naming HSR-1's entries instead is refused as a double supersession (shown by `verify_scratch.py`). A later successor that supersedes CAP2's text must name HSR-2.
+- **IE:214 and the IDS major law string end in CAP2.** The chain of IE:214 is I1-L's override, HSR-1's supersession and CAP2's supersession; the chain of the IDS major law string is HSR-1's override and then CAP2's supersession (two links). CAP2 is the last bound record that names either passage, so each is a tail, and entries 2 and 3 name CAP2's record by exact pin. CAP2's two entries are in its `passageSupersessions`. Naming HSR-1's entries instead is refused as a double supersession (shown by `verify_scratch.py`). A later successor that supersedes CAP2's text must name HSR-2.
 - **No override.** VD2 check 6 refuses an ordinary override of a passage that has a supersession; HSR-2 has no ordinary override and no passage it could restate.
+- **The IDS parent.** Entry 3's parent is the path and bytes that law HSR r3 section 3 (3) names, and that CAP2 names as its own parent; the passage is keyed on that parent path. CAP2's own candidate `docs/implementation/fallow-expansion/capacity-r2/schemas/identity-schemas.v3.json` (202,676 bytes, `b3ffd2fe...`) is an earlier complete copy of the same bundle under another path. Its `majorLaw` string is byte-equal to CAP2's `after` and so carries the old sentence ("read by HSR-1's historical schema readers"); HSR-2's entry 3 supersedes that sentence in meaning, by restating it for the table's rows and withdrawn digests. `build_hsr_2.py` selects the last candidate whose path ends in `/design/foundation/identity-schemas.v3.json`, and asserts that it is the parent; it does not select CAP2's copy.
 - **Placement.** The table replaces the old table in place. The withdrawn list, the release fence and W3's account follow it directly, before "Minting". The extension rule's three cases replace the two sentences that said when a row is added and that no row is removed or edited.
 - **Untouched on purpose.** IE lines 662 and 678 and the IDS payload registry law string, which name HSR-1 as the successor that introduced the table. No digest is named in any passage but IE:808's.
 

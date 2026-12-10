@@ -16,8 +16,9 @@ It re-derives, independently of build_hsr_2.py (it imports nothing from it):
 2. for each entry the chain of its passage through the lock (every bound record, in order): the entry names
    the tail by exact record pin, parent and selector, and `before` equals that tail's `after` byte for byte;
 3. each `after`: it must equal the `before` with exactly the changes law HSR r3 lists. For IE:808 the
-   expected text is rebuilt from the law's own table, withdrawn list, release fence and extension rule, with
-   every difference from the law's words listed in SUBS; for IE:214 and the identity schema's major law
+   expected text is rebuilt from the law's own table (every cell of rows H1, H2, W1, W2, W3, with each
+   difference listed in CELL_SUBS), withdrawn list, release fence and extension rule, with every difference
+   from the law's words listed in SUBS; for IE:214 and the identity schema's major law
    string, the replaced sentences and their restatements are stated here;
 4. the table against files: each copy is in the lock's accepted set with the row's digest and length, its
    `$id`, no external reference, the product's current source of the document is its exact bytes (dormant),
@@ -227,29 +228,71 @@ relation_now = sha(arch(OWNER_COPY + 'relation-payload-v2.schema.json'))[:8]
 assert prod('schemas/sources/relation-payload-v2.schema.json') == arch(OWNER_COPY + 'relation-payload-v2.schema.json')
 
 # The expected pieces, from the law's words with each difference stated.
+# CELL_SUBS: every difference between a cell of the law's table rows and the cell of the record's restated
+# tables, as (row, column index, law text, record text). Each entry is applied once, to that cell only; a cell
+# with no entry must equal the law's cell exactly, so an unlisted difference makes the build differ and fails.
+# Columns of H1 and H2: 0 Row, 1 Document, 2 `$id`, 3 sha256, 4 Bytes, 5 copy, 6 Retired by.
+# Columns of W1 to W3: 0 Row, 1 Document, 2 sha256, 3 Bytes, 4 Why no identity reader.
+COPY_PREFIX = ('`m3/', '`docs/implementation/m3/')
 H2_MAP_OLD = '`m3/syntax-e/syn-1f/materialization-map.json`:7-16'
 H2_MAP_NEW = '`docs/implementation/m3/syntax-e/syn-1f/materialization-map.json` lines 7-16'
-table_block = ['| Row | Document | `$id` | sha256 | Bytes | Accepted architecture copy | Retired by |',
-               '|---|---|---|---|---|---|---|']
-for name in ('H1', 'H2'):
-    r = law_rows[name]
-    retired = r[6].replace(H2_MAP_OLD, H2_MAP_NEW)
-    table_block.append('| %s | `%s` | %s | `%s` | %d | `%s` | %s |' % (
-        name, document_of[name], r[2], digest_of[name], size_of[name], copy_of[name], retired))
-w_block = ['| Row | Document | sha256 | Bytes | Why no identity reader |', '|---|---|---|---|---|']
-for name in ('W1', 'W2', 'W3'):
-    why = law_rows[name][4]
-    if name == 'W3':
-        why = sub_once(why, '(next bullet)', '(see W3 against the live provider-protocol use, below)')
-    w_block.append('| %s | `%s` | `%s` | %d | %s |' % (name, document_of[name], digest_of[name], size_of[name], why))
+CELL_SUBS = [
+    ('H1', 4, '295,104', '295104'),                      # no thousands comma
+    ('H1', 5, COPY_PREFIX[0], COPY_PREFIX[1]),            # the copy's path gains the docs/implementation/ prefix
+    ('H2', 4, '19,975', '19975'),
+    ('H2', 5, '`m2/', '`docs/implementation/m2/'),
+    ('H2', 6, H2_MAP_OLD, H2_MAP_NEW),                    # the map's path in full, and "lines" for ":"
+    ('W1', 1, 'native-v2', '`native/native-evidence.schemas.v2.json`'),   # the registry document's name
+    ('W1', 3, '280,357', '280357'),
+    ('W2', 1, 'native-v2', '`native/native-evidence.schemas.v2.json`'),
+    ('W2', 3, '294,866', '294866'),
+    ('W3', 1, 'relation payloads', '`foundation/relation-payload-schemas.v2.json`'),  # the registry's name
+    ('W3', 3, '57,623', '57623'),
+    ('W3', 4, '(next bullet)', '(see W3 against the live provider-protocol use, below)')]
+# HEADER_SUBS: the same for the two header rows (the law's column title for the copy names its base folder).
+HEADER_SUBS = [('H', 'Accepted architecture copy (under `ARCH/docs/implementation/`)', 'Accepted architecture copy')]
+used = set()
+
+
+def restated_cells(name, law_cells):
+    out = list(law_cells)
+    for n, (row, col, old, new) in enumerate(CELL_SUBS):
+        if row == name:
+            out[col] = sub_once(out[col], old, new)
+            used.add(n)
+    return out
+
+
+def restated_row(name):
+    return '| ' + ' | '.join(restated_cells(name, law_rows[name])) + ' |'
+
+
+def restated_header(kind, prefix):
+    line = law_line(prefix)
+    for k, old, new in HEADER_SUBS:
+        if k == kind and old in line:
+            line = sub_once(line, old, new)
+    return line
+
+
+# The registry key of each row (document_of) is what the record's Document cell names (W3's cell adds a tail).
+for name in names:
+    shown = restated_cells(name, law_rows[name])[1]
+    assert shown.split('`')[1] == document_of[name], (name, shown)
+    assert name != 'W3' or shown == '`%s`, IDENTITY registry only' % document_of[name], shown
+table_block = [restated_header('H', '| Row | Document | `$id`'), '|---|---|---|---|---|---|---|']
+table_block += [restated_row(n) for n in ('H1', 'H2')]
+w_block = [restated_header('W', '| Row | Document | sha256'), '|---|---|---|---|---|']
+w_block += [restated_row(n) for n in ('W1', 'W2', 'W3')]
+assert used == set(range(len(CELL_SUBS))), used
 
 SUBS = {  # every difference between the law's paragraph and the text of the entry
     '- **Withdrawn digests (closed).**': [
         ('(`closure.rs`:528-536', '(`crates/identity/src/closure.rs`:528-536'),
         ('(`closure.rs`:1446-1475)', '(`crates/identity/src/closure.rs`:1446-1475)'),
         ('(`schema_registry.rs`:773-789).', '(`crates/identity/src/schema_registry.rs`:773-789). Product citations in'
-         ' this subsection are read at the product commit that the README of contract successor HSR-2 names, unless'
-         ' another commit is named; "main" and "today" mean that commit.')],
+         ' this subsection are read at the product commit f90b2690, unless another commit is named; "main" and'
+         ' "today" mean that commit.')],
     '- **Release fence (restated).**': [
         ('**Release fence (restated).**', '**Release fence.**'),
         ('and at `PROD`:103-104', 'and at main:103-104'),
@@ -276,6 +319,11 @@ for prefix, subs in SUBS.items():
         text = sub_once(text, old, new)
     paragraphs[prefix] = text
 assert paragraphs['- **W3 against the live provider-protocol use.**'].count('`%s...`' % relation_now) == 1
+# The definition of "dormant": the law's own sentence of its bullet after the table, taken whole and placed as
+# a paragraph directly after the restated table (the only other words of that bullet are left out).
+dormant_bullet = law_line('- Both copies are the ones')
+dormant = re.search(r'Both rows are DORMANT today: each digest is still its document\'s current digest\.',
+                    dormant_bullet).group(0)
 ext_law = law_line("- **Extension (replaces item 8's \"When\"; otherwise kept).**").partition(').** ')[2]
 assert ext_law.startswith("A successor that changes a payload-registry document's selected bytes")
 
@@ -287,7 +335,7 @@ assert len(at) == 1
 i = at[0]
 assert lines[i + 1].startswith('|---') and lines[i + 2].startswith('| H1 |') and lines[i + 3].startswith('| H2 |') \
     and lines[i + 4] == ''
-block = (table_block + ['', paragraphs['- **Withdrawn digests (closed).**'], ''] + w_block
+block = (table_block + ['', dormant, '', paragraphs['- **Withdrawn digests (closed).**'], ''] + w_block
          + ['', paragraphs['- **Release fence (restated).**'], '',
             paragraphs['- **W3 against the live provider-protocol use.**']])
 expected = '\n'.join(lines[:i] + block + lines[i + 4:])
