@@ -319,13 +319,24 @@ for prefix, subs in SUBS.items():
         text = sub_once(text, old, new)
     paragraphs[prefix] = text
 assert paragraphs['- **W3 against the live provider-protocol use.**'].count('`%s...`' % relation_now) == 1
-# The definition of "dormant": the law's own sentence of its bullet after the table, taken whole and placed as
-# a paragraph directly after the restated table (the only other words of that bullet are left out).
+# The definition of "dormant": two sentences of the law's bullet after the table, each taken whole and placed
+# as one paragraph directly after the restated table (the other sentences of that bullet are reasons or point
+# to a later unit, and are left out).
 dormant_bullet = law_line('- Both copies are the ones')
-dormant = re.search(r'Both rows are DORMANT today: each digest is still its document\'s current digest\.',
-                    dormant_bullet).group(0)
+dormant = ' '.join(re.search(pattern, dormant_bullet).group(0) for pattern in (
+    r'Both rows are DORMANT today: each digest is still its document\'s current digest\.',
+    r'The "Retired by" cell is read by no code\.'))
 ext_law = law_line("- **Extension (replaces item 8's \"When\"; otherwise kept).**").partition(').** ')[2]
 assert ext_law.startswith("A successor that changes a payload-registry document's selected bytes")
+# The rule that replaces item 8's "Never removed": the text of the law's "Departs from LAW item 8" bullet after
+# its bold heading, up to "never silently." The reason after it ("Forced by the table: ...") and the heading
+# stay in the law. One difference: the law's sentence starts in lower case after the heading, the record's
+# starts a sentence.
+rule_bullet = law_line('- **Departs from LAW item 8 and section E row 9')
+rule_law = rule_bullet.partition('):** ')[2]
+rule_law = rule_law[:rule_law.index('never silently.') + len('never silently.')]
+assert rule_law.startswith('a digest leaves the readable set only by a successor')
+rule_law = sub_once(rule_law, 'a digest leaves', 'A digest leaves')
 
 # IE:808.
 before = sup[0]['before']
@@ -345,7 +356,7 @@ ext_old = [l for l in lines if l.startswith('**Extension.**')]
 assert len(ext_old) == 1
 span_start = ext_old[0].index('A successor that changes the selected bytes of a document named by the payload registry')
 span_end = ext_old[0].index('nothing else adds one.') + len('nothing else adds one.')
-expected = sub_once(expected, ext_old[0][span_start:span_end], ext_law)
+expected = sub_once(expected, ext_old[0][span_start:span_end], ext_law + ' ' + rule_law)
 assert sup[0]['after'] == expected, 'IE:808 after differs from the law'
 report['ie808'] = {'lines': len(sup[0]['after'].split('\n')), 'extensionRuleFromLaw': True}
 
@@ -410,7 +421,7 @@ for d in digest_of.values():
     assert d in readme, d[:8]
 assert PREV in readme
 for forbidden in ('.opensip-implementation-cache', 'coordinator', 'LD-', 'OD-', 'DECISION', 'finding', 'Finding',
-                  'ruling', 'Ruling', 'scratch/', '/Users/sb/code/.'):
+                  'ruling', 'Ruling', 'scratch/', '/Users/'):
     assert forbidden not in readme, forbidden
 passages = (F / 'PASSAGES.md').read_text(encoding='utf-8')
 for e in sup:

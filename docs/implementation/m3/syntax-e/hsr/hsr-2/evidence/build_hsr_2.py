@@ -144,9 +144,11 @@ SUPERSESSIONS = sum(1 for _, _, r in records.values() for e in r.get('passageSup
 assert records[HSR1][0] == 101 and records[CAP2][0] == 102, (records[HSR1][0], records[CAP2][0])
 
 # The IDS parent named by law HSR r3 section 3 (3). The filter selects the candidates whose path ends in
-# /design/foundation/identity-schemas.v3.json and takes the last of them; a complete copy under another path
-# (the capacity successor's own copy, under capacity-r2/schemas/) is not selected, because the passage is keyed
-# on the parent path that the law names.
+# /design/foundation/identity-schemas.v3.json and takes the last of them. The capacity successor's own complete
+# copy (under capacity-r2/schemas/) is not selected: it is later than this parent (the capacity successor is
+# bound after SYN-1F) and bound before HSR-2, and the capacity successor selects it as an effective schema source
+# for its numeric maxima, but the chain of the `majorLaw` passage is keyed on the parent path that the law names,
+# where HSR-1 overrode it and the capacity successor itself superseded it.
 copies = [row['path'] for _, _, rec in records.values() for row in rec['candidates']
           if row['path'].endswith('/design/foundation/identity-schemas.v3.json')]
 assert copies[-1] == IDS, ('the last candidate whose path ends in /design/foundation/identity-schemas.v3.json'
@@ -244,7 +246,8 @@ WITHDRAWN_TEXT = (
     ' `SourceBytes` (`crates/identity/src/schema_registry.rs`:773-789). Product citations in this subsection are'
     ' read at the product commit f90b2690, unless another commit is named; "main" and "today" mean that commit.')
 
-DORMANT_TEXT = 'Both rows are DORMANT today: each digest is still its document\'s current digest.'
+DORMANT_TEXT = ('Both rows are DORMANT today: each digest is still its document\'s current digest.'
+                ' The "Retired by" cell is read by no code.')
 
 FENCE_TEXT = (
     '**Release fence.** A digest may be withdrawn only if no build ever wrote a Run carrying it outside a test\'s'
@@ -289,7 +292,9 @@ EXTENSION_RULE = (
     ' row: one new row. (iii) A digest no record needs: one withdrawn row with its reason, the files that carry'
     ' it and the fence evidence above (once any build can write a Run outside a test\'s scratch store, the digest'
     ' gets a row and is never withdrawn). No row is ever re-pointed. A successor that changes how patterns are'
-    ' matched states which profile the retired bytes keep.')
+    ' matched states which profile the retired bytes keep.'
+    ' A digest leaves the readable set only by a successor that names it in the withdrawn list with its reason'
+    ' and fence evidence; never silently.')
 
 HEAD_OLD = '### Historical schema readers (contract successor HSR-1, 2026-10-04)'
 HEAD_NEW = HEAD_OLD + '; table restated by contract successor HSR-2'
@@ -453,8 +458,9 @@ STANDING = (
     ' by three cases (a dormant row, a needed digest with no row, an unneeded digest withdrawn). Three contract'
     ' passage supersessions, each naming the tail of its passage by exact record pin: HSR-1\'s override of'
     ' identity-and-evidence line 808 (the table subsection), the capacity successor\'s (FX-CAP-1) supersession of'
-    ' line 214 (the reviewed exceptions to the major rule), and its supersession of the selected identity schema'
-    ' copy\'s evaluator profile major law string. No passage override, schema shape, kind, domain, recipe,'
+    ' line 214 (the reviewed exceptions to the major rule), and its supersession of the evaluator profile major'
+    ' law string of the parent on which that passage\'s chain is keyed (HSR-1\'s override, then the capacity'
+    ' successor\'s supersession). No passage override, schema shape, kind, domain, recipe,'
     ' registry, refusal code, generated code, inventory or product change. Exact frozen candidate requires actual'
     ' independent review, listing supersededPassages, and root assent.'
     % tuple(d[:8] for d in digests))

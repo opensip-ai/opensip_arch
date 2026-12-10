@@ -62,7 +62,7 @@ A retained record names the schema document it was admitted under by the raw SHA
 | H1 | `native/native-evidence.schemas.v2.json` | `urn:opensip:product-v1:native:evidence-schemas:v2` | `7179d52e3b7ce7400a3ab24badcae5b4242acab7c1cb4523032adf4c706d3132` | 295104 | `docs/implementation/m3/native-publication/native-owner-patterns-source-r1/sources/native-v2.schema.json` | the successor that next changes this document's bytes (planned: the accepted rebase of SYN-1's native copy onto main's bytes, owed before E2s, applied by E2s) |
 | H2 | `foundation/enumeration-plan.schema.v1.json` | `opensip.product.enumeration-plan.1` | `10627cb6a22a9ff1674c16c5fa4863a58dc86e5df8ac7ae55c45747b0e60197c` | 19975 | `docs/implementation/m2/admission-runtime-selection-v1/schemas/sources/enumeration-plan-v1.schema.json` | the successor that next changes this document's bytes (planned: SYN-1F's enumeration-plan copy, `docs/implementation/m3/syntax-e/syn-1f/materialization-map.json` lines 7-16, applied by E2s) |
 
-Both rows are DORMANT today: each digest is still its document's current digest.
+Both rows are DORMANT today: each digest is still its document's current digest. The "Retired by" cell is read by no code.
 
 **Withdrawn digests (closed).** A payload-registry digest that was selected in the product and retired without a row has no reader **in the identity registry**. A retained record carrying one refuses as `PayloadSchemaDocument` (`crates/identity/src/closure.rs`:528-536 through `registered_record_shape`, and :1172-1173, as main does today). Its schema blob refuses by two paths: through `registered_schema_blob` as `UnregisteredSchemaDocument` (`crates/identity/src/closure.rs`:1446-1475), and through `record_schema` as `SourceBytes` (`crates/identity/src/schema_registry.rs`:773-789). Product citations in this subsection are read at the product commit f90b2690, unless another commit is named; "main" and "today" mean that commit.
 
@@ -93,7 +93,7 @@ Both rows are DORMANT today: each digest is still its document's current digest.
 
 **Verification.** A record admitted by a historical reader is admitted, and no defect, field, code or class is added for it. A record whose digest is neither current nor in this table refuses with its existing refusal. Every verification surface reports replay's result.
 
-**Extension.** The table changes only by a reviewed contract successor that supersedes this passage in law VD2's form. A successor that changes a payload-registry document's selected bytes treats the digest it retires in one of three ways. (i) The digest already has a dormant row: no row is added; the code unit moves the current pin, the row becomes active, and the table text does not change (a successor that names a retirer other than the cell's planned one restates that cell and nothing else). (ii) A digest a record needs, with no row: one new row. (iii) A digest no record needs: one withdrawn row with its reason, the files that carry it and the fence evidence above (once any build can write a Run outside a test's scratch store, the digest gets a row and is never withdrawn). No row is ever re-pointed. A successor that changes how patterns are matched states which profile the retired bytes keep. This table keeps records that name a document by digest readable. A record that names no schema digest is read against the current bytes, so an exception that is not purely additive still needs a new major and a reviewed migration (section 3).
+**Extension.** The table changes only by a reviewed contract successor that supersedes this passage in law VD2's form. A successor that changes a payload-registry document's selected bytes treats the digest it retires in one of three ways. (i) The digest already has a dormant row: no row is added; the code unit moves the current pin, the row becomes active, and the table text does not change (a successor that names a retirer other than the cell's planned one restates that cell and nothing else). (ii) A digest a record needs, with no row: one new row. (iii) A digest no record needs: one withdrawn row with its reason, the files that carry it and the fence evidence above (once any build can write a Run outside a test's scratch store, the digest gets a row and is never withdrawn). No row is ever re-pointed. A successor that changes how patterns are matched states which profile the retired bytes keep. A digest leaves the readable set only by a successor that names it in the withdrawn list with its reason and fence evidence; never silently. This table keeps records that name a document by digest readable. A record that names no schema digest is read against the current bytes, so an exception that is not purely additive still needs a new major and a reviewed migration (section 3).
 ~~~
 
 Changes:
@@ -104,7 +104,7 @@ Changes:
 - replace: `'docs/implementation/m1/source-selection-v2/schemas/sources/native.v2.schema.json'` to `'docs/implementation/m3/native-publication/native-owner-patterns-source-r1/sources/native-v2.schema.json'`
 - replace: `SYN-1` to `the successor that next changes this document's bytes (planned: the accepted rebase of SYN-1's native copy onto main's bytes, owed before E2s, applied by E2s)`
 - replace: `SYN-1F` to `the successor that next changes this document's bytes (planned: SYN-1F's enumeration-plan copy, 'docs/implementation/m3/syntax-e/syn-1f/materialization-map.json' lines 7-16, applied by E2s)`
-- insert: `(nothing)` to `Both rows are DORMANT today: each digest is still its document's current digest.
+- insert: `(nothing)` to `Both rows are DORMANT today: each digest is still its document's current digest. The "Retired by" cell is read by no code.
 
 **Withdrawn digests (closed).** A payload-registry digest that was selected in the product and retired without a row has no reader **in the identity registry**. A retained record carrying one refuses as 'PayloadSchemaDocument' ('crates/identity/src/closure.rs':528-536 through 'registered_record_shape', and :1172-1173, as main does today). Its schema blob refuses by two paths: through 'registered_schema_blob' as 'UnregisteredSchemaDocument' ('crates/identity/src/closure.rs':1446-1475), and through 'record_schema' as 'SourceBytes' ('crates/identity/src/schema_registry.rs':773-789). Product citations in this subsection are read at the product commit f90b2690, unless another commit is named; "main" and "today" mean that commit.
 
@@ -130,12 +130,11 @@ Changes:
 - replace: `name.` to `text does not change (a successor that names a retirer other than the cell's planned one restates that cell and nothing else). (ii) A digest a record needs, with no row: one new row. (iii) A digest no record needs: one withdrawn row with its reason, the files that carry it and the fence evidence above (once any build can write a Run outside a test's scratch store, the digest gets a row and is never withdrawn).`
 - replace: `removed` to `re-pointed.`
 - replace: `or` to `A`
-- replace: `edited,` to `successor`
-- replace: `and` to `that`
-- replace: `nothing` to `changes`
-- replace: `else` to `how`
-- replace: `adds` to `patterns`
-- replace: `one.` to `are matched states which profile the retired bytes keep.`
+- replace: `edited,` to `successor that changes how patterns are matched states which profile the retired bytes keep. A digest leaves the readable set only by a successor that names it in the withdrawn list with its reason`
+- replace: `nothing` to `fence`
+- replace: `else` to `evidence;`
+- replace: `adds` to `never`
+- replace: `one.` to `silently.`
 
 ### 2. `docs/v2/contracts/product-v1/identity-and-evidence.md` line 214 (supersedes CAP2)
 
