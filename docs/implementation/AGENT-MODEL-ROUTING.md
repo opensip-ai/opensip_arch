@@ -4,11 +4,22 @@ Status: execution-process guidance. This document does not change product law,
 unit scope, dependency order, acceptance standing, review independence, or
 qualification. Accepted and hash-pinned plan snapshots remain byte-identical.
 
+Current delivery-process overlay: [OD-DELIVERY-1](OD-DELIVERY-1.md) applies to
+both providers and every lead rotation. OD-PACE-1 governs reviewer counts where
+older text below asks for more; OD-REVIEW-ORDER-1 retains its particular
+review-order conditions. Route preflight checks model selection, not delivery
+policy compliance; the lead must perform the dispatch checks in OD-DELIVERY-1.
+
+Owner standing rule (2026-12-24): always use the most recent released model of
+each family (Haiku, Sonnet, Opus, Fable). When a newer one is released, the
+router table, its tests and this document move to it together; a running
+session is not converted, the next session starts on the new model.
+
 ## Default capability route
 
 Use **`R1-BALANCED`** for ordinary planning, implementation, testing, and
 revision. Its Codex route is **GPT-6.1 Sol with medium reasoning**. Its Claude
-route is **Claude Sonnet 5.5 with high effort**. Use **Claude Opus 5.5 with
+route is **Claude Sonnet 5.6 with high effort**. Use **Claude Opus 5.6 with
 medium effort** without changing the route only when the plan marks
 `longHorizonLead: true`: the same lead owns a parent unit and at least one
 dependent successor through more than one review/integration cycle. The current
@@ -26,8 +37,8 @@ its scope or execution section:
 ```text
 Capability route: R1-BALANCED
 Codex: gpt-6.1-sol / medium
-Claude: claude-sonnet-5-5 / high
-Claude long-horizon lead: claude-opus-5-5 / medium
+Claude: claude-sonnet-5-6 / high
+Claude long-horizon lead: claude-opus-5-6 / medium
 longHorizonLead: <true | false; reason>
 Escalate when: <unit-specific observable trigger(s)>
 Escalation route: <R2-DEEP | R3-FRONTIER | R4-EXCEPTIONAL>
@@ -122,10 +133,10 @@ is not an available shell and a live-name collision.
 | Capability route | Codex | Claude | Use |
 |---|---|---|---|
 | `R0-MECHANICAL` | GPT-6 Luna, low by default; the unit may select medium for multi-file tool use | Claude Haiku 5.5, medium | Extraction, formatting, inventories, log summaries, or mechanical edits whose complete result is checked deterministically. The unit must select one Codex effort explicitly. Never the sole author or approver of semantic law, security/custody policy, acceptance, or qualification. |
-| `R1-BALANCED` | GPT-6.1 Sol, medium | Claude Sonnet 5.5, high; Opus 5.5, medium only when `longHorizonLead: true` | Default for scoped design work, implementation, tests, plan revisions, and coordinated deliverables. |
-| `R2-DEEP` | GPT-6.1 Sol, high | Claude Opus 5.5, medium; raise to high if the invariant remains disputed | Cross-contract reasoning, concurrency or cancellation, custody/provenance/security, source-graph reachability, resource-accounting proofs, difficult debugging, or dependency-dense composition. |
-| `R3-FRONTIER` | GPT-6 Astra, high | Claude Opus 5.5, high; use Claude Fable 5.1, high after an inadequate Opus pass | Ambiguous architecture choices, conflicting evidence, consequential acceptance disputes, or a semantic failure unresolved by `R2-DEEP`. |
-| `R4-EXCEPTIONAL` | GPT-6 Astra, extra-high (`xhigh` in the CLI) | Claude Fable 5.1, high; evaluate max only if needed | Final whole-product qualification, adversarial security review, or an exceptional bounded issue for which representative evidence shows a material benefit. Not a routine route. |
+| `R1-BALANCED` | GPT-6.1 Sol, medium | Claude Sonnet 5.6, high; Opus 5.6, medium only when `longHorizonLead: true` | Default for scoped design work, implementation, tests, plan revisions, and coordinated deliverables. |
+| `R2-DEEP` | GPT-6.1 Sol, high | Claude Opus 5.6, medium; raise to high if the invariant remains disputed | Cross-contract reasoning, concurrency or cancellation, custody/provenance/security, source-graph reachability, resource-accounting proofs, difficult debugging, or dependency-dense composition. |
+| `R3-FRONTIER` | GPT-6 Astra, high | Claude Opus 5.6, high; use Claude Fable 5.2, high after an inadequate Opus pass | Ambiguous architecture choices, conflicting evidence, consequential acceptance disputes, or a semantic failure unresolved by `R2-DEEP`. |
+| `R4-EXCEPTIONAL` | GPT-6 Astra, extra-high (`xhigh` in the CLI) | Claude Fable 5.2, high; evaluate max only if needed | Final whole-product qualification, adversarial security review, or an exceptional bounded issue for which representative evidence shows a material benefit. Not a routine route. |
 
 [OD-LEAD-1](OD-LEAD-1.md) additionally permits **Claude Fable 5.2, high** as the
 Claude counterpart on `R3-FRONTIER` and `R4-EXCEPTIONAL` when a plan or handoff

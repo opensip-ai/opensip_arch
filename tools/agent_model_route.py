@@ -27,19 +27,19 @@ ROUTES: dict[str, dict[str, AgentSpec]] = {
     },
     "R1-BALANCED": {
         "codex": AgentSpec("gpt-6.1-sol", "medium"),
-        "claude": AgentSpec("claude-sonnet-5-5", "high"),
+        "claude": AgentSpec("claude-sonnet-5-6", "high"),
     },
     "R2-DEEP": {
         "codex": AgentSpec("gpt-6.1-sol", "high"),
-        "claude": AgentSpec("claude-opus-5-5", "medium"),
+        "claude": AgentSpec("claude-opus-5-6", "medium"),
     },
     "R3-FRONTIER": {
         "codex": AgentSpec("gpt-6-astra", "high"),
-        "claude": AgentSpec("claude-opus-5-5", "high"),
+        "claude": AgentSpec("claude-opus-5-6", "high"),
     },
     "R4-EXCEPTIONAL": {
         "codex": AgentSpec("gpt-6-astra", "xhigh"),
-        "claude": AgentSpec("claude-fable-5-1", "high"),
+        "claude": AgentSpec("claude-fable-5-2", "high"),
     },
 }
 
@@ -93,11 +93,11 @@ def _validate_declared(
     if route == "R0-MECHANICAL" and provider == "codex":
         allowed.add(AgentSpec("gpt-6-luna", "medium"))
     if route == "R1-BALANCED" and provider == "claude" and long_horizon:
-        allowed.add(AgentSpec("claude-opus-5-5", "medium"))
+        allowed.add(AgentSpec("claude-opus-5-6", "medium"))
     if route == "R2-DEEP" and provider == "claude":
-        allowed.add(AgentSpec("claude-opus-5-5", "high"))
+        allowed.add(AgentSpec("claude-opus-5-6", "high"))
     if route == "R3-FRONTIER" and provider == "claude":
-        allowed.add(AgentSpec("claude-fable-5-1", "high"))
+        allowed.add(AgentSpec("claude-fable-5-2", "high"))
     if route in {"R3-FRONTIER", "R4-EXCEPTIONAL"} and provider == "claude":
         # OD-LEAD-1: the owner-appointed Claude lead and escalation model.
         allowed.add(AgentSpec("claude-fable-5-2", "high"))

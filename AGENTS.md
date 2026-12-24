@@ -7,6 +7,13 @@ binding, integration, or qualification.
 
 Before planning, editing, testing, reviewing, or dispatching OpenSIP work:
 
+0. Read `docs/implementation/OD-DELIVERY-1.md` in the canonical architecture
+   checkout and the live control record's `operatingPolicy` pointer. This
+   owner-approved delivery policy applies to every Codex or Claude lead and
+   overrides older procedural requirements as stated there. On takeover or
+   context recovery, follow its lead acknowledgement and pause checks before
+   dispatch; a previous conversation or handoff does not waive current policy.
+   Follow its six-field work brief, bounded exceptions and single live map.
 1. Resolve the canonical architecture checkout from
    `OPENSIP_ARCHITECTURE_ROOT`, or the sibling `opensip_arch` checkout when the
    variable is unset. Read `docs/START-HERE.md` for design orientation only,

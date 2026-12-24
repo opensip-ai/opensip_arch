@@ -1,5 +1,12 @@
 # OpenSIP M3 implementation status
 
+**Live execution and delivery policy:** resolve `OPENSIP_CONTROL_ROOT` (default
+`/Users/sb/code/.opensip-implementation-cache/control-2026-10-06`) and read
+`CURRENT-STATE.json` → `operatingPolicy` for the current policy and single live
+map. [OD-DELIVERY-1](../OD-DELIVERY-1.md) applies to both Codex and Claude leads.
+The older evidence inventory below is historical standing, not dispatch
+authority; read the current lead selection and pause state before acting.
+
 Evidence cut-off: **2026-10-22**, product e39cee850864df377d0a4d54287348b752257874, architecture substantive head ca334cf73d0bde17680106d618c892c2c2fda3ef. **M3 is not complete.** Inventory **239** (199 successors); contract successors **187**. E405 adds one conditional planning-only callback-price publication. No product unit, inventory, contract-binding, execution-result or qualification change.
 
 Use this page for current execution status. The accepted [M3 plan](M3-PLAN-r10.md) and [FX plan amendment](../fallow-expansion/PLAN-AMENDMENT-r3.md) retain scope, dependency and gate authority; their historical status cells are not this current board. [Update protocol](status/2026-10-22-r124/UPDATE-PROTOCOL.md) makes status reconciliation part of every unit's work loop. No accepted plan/law bytes are rewritten here.
